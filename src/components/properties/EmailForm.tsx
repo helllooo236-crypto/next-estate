@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Input from "../ui/Input";
+import Button from "../ui/Button";
+import { LuSend } from "react-icons/lu";
 
 interface InputValues {
   email: string;
@@ -47,7 +49,33 @@ export default function EmailForm() {
             name="name"
             value={values.name}
           />
+          <Input
+            onChange={handleChange}
+            id="contact-email"
+            label="Your Email"
+            name="email"
+            value={values.name}
+          />
+          <Input
+            onChange={handleChange}
+            id="contact-phone"
+            label="Your Phone"
+            name="phone"
+            value={values.name}
+          />
+          <Input
+            onChange={handleChange}
+            id="contact-message"
+            label="Your Message"
+            name="message"
+            value={values.name}
+            as="textarea"
+          />
         </div>
+
+        <Button fullWidth className="mt-3" icon={<LuSend />}>
+          Send Email
+        </Button>
       </div>
     </div>
   );

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import RegisterModal from "@/components/modals/RegisterModal";
+import LoginModal from "@/components/modals/LoginModal";
+import CreateProprtyModal from "@/components/modals/CreateProprtyModal";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -16,7 +19,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${poppins.className} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-background">{children}</body>
+      <body className="min-h-full flex flex-col bg-background">
+        {children}
+        <RegisterModal />
+        <LoginModal />
+        <CreateProprtyModal />
+      </body>
     </html>
   );
 }
