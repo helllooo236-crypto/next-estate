@@ -4,6 +4,11 @@ import React, { useState } from "react";
 import Modal from "./Modals";
 import { useCreatePropertyModalStore } from "@/store/userCreatePropertyModalStore";
 import Button from "../ui/Button";
+import { propertyTypes } from "@/constants/PropertyTypes";
+import PropertyTypeCard from "../properties/PropertyTypeCard";
+import Input from "../ui/Input";
+import Counter from "../properties/Counter";
+import ImageUpload from "../properties/ImageUpload";
 
 const STEPS = {
   TYPE: 0,
@@ -17,6 +22,22 @@ const STEPS = {
 export default function CreateProprtyModal() {
   const [step, setSteps] = useState(STEPS.TYPE);
   const { isOpen, close } = useCreatePropertyModalStore();
+  const [loading, setLoading] = useState(false);
+  const [propertyType, setPropertyType] = useState("");
+
+  const [location, setLocation] = useState("");
+  const [address, setAddress] = useState("");
+  const [bedrooms, setBedrooms] = useState(1);
+  const [bathrooms, setBathRooms] = useState(1);
+  const [parkingSpaces, setParkingSpaces] = useState(0);
+  const [area, setArea] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [image, setImage] = useState<null | File>(null);
+  const [preview, setPreview] = useState<null | string>(null);
+  const [listingType, setListingType] = useState<"rent" | "sale">("sale");
+  const [price, setPrice] = useState("");
+
   const stepTitle = () => {
     switch (step) {
       case STEPS.TYPE:
@@ -31,16 +52,141 @@ export default function CreateProprtyModal() {
         return "Upload an image";
       case STEPS.PRICING:
         return "Set Property Price";
+
+      default:
+        return "";
     }
   };
 
+  const handleImageChange = (file: File) => {
+    setImage(file);
+    setPreview(URL.createObjectURL(file));
+  };
   const createListing = async () => {};
   return (
     <Modal onClose={close} isOpen={isOpen} title="Create a new listing">
+      {/* header */}
       <div className="mb-6 flex items-center justify-between text-sm text-gray-500">
         <span> Step {step + 1} of 6 </span>
         <span className="font-medium text-gray-700">{stepTitle()}</span>
       </div>
+      {/* coontent */}
+      <div className="min-h-55 rounded-xl text-gray-400 p-6 border border-dashed border-gray-300 ">
+        {step === STEPS.TYPE && (
+          <div className="grid grid-cols-2 gap-4 w-full max-h-[50vh] overflow-y-scroll no-scrollbar">
+            {propertyTypes.map((item) => (
+              <PropertyTypeCard
+                label={item.label}
+                icon={item.icon}
+                selected={propertyType === item.slug}
+                onClick={() => setPropertyType(item.slug)}
+                key={item.slug}
+              />
+            ))}
+          </div>
+        )}
+        {step === STEPS.LOCATION && (
+          <div className="space-y-6 w-full">
+            <Input
+              name="location"
+              label="Location"
+              value={location}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setLocation(e.target.value)
+              }
+            />
+            <Input
+              name="address"
+              label="Address"
+              value={address}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setAddress(e.target.value)
+              }
+            />
+          </div>
+        )}
+
+        {step === STEPS.DETAILS && (
+          <div className="space-y-4">
+            <Counter
+              title="Bedrooms"
+              subTitle="How many bedrooms"
+              value={bedrooms}
+              onChange={setBedrooms}
+            />
+            <Counter
+              title="Bathrooms"
+              subTitle="How many bathrooms"
+              value={bathrooms}
+              onChange={setBathRooms}
+            />
+            <Counter
+              title="Parking Spaces"
+              value={parkingSpaces}
+              onChange={setParkingSpaces}
+              subTitle="How many parking spaces"
+            />
+            <Input
+              name="area"
+              label="Property Area (sqft)"
+              type="number"
+              value={area}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setArea(e.target.value)
+              }
+            />
+          </div>
+        )}
+
+        {step === STEPS.FEATURES && (
+          <div className="space-y-6">
+            <Input
+              name="title"
+              label="Proprty Title"
+              value={title}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setTitle(e.target.value)
+              }
+            />
+            <Input
+              name="description"
+              label="Description"
+              value={description}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setDescription(e.target.value)
+              }
+            />
+          </div>
+        )}
+        {step === STEPS.IMAGE && (
+          <ImageUpload preview={preview} onChange={handleImageChange} />
+        )}
+
+        {step === STEPS.PRICING && (
+          <div className="space-y-6">
+            <select
+              value={listingType}
+              onChange={(e) =>
+                setListingType(e.target.value as "sale" | "rent")
+              }
+              className="h-13 w-full rounded-2xl border border-black/10 px-4"
+            >
+              <option value="rent">For Rent</option>
+              <option value="sale">For Sale</option>
+            </select>
+            <Input
+              name="price"
+              label={listingType === "sale" ? "Sale Price" : "Monthly Rent"}
+              type="number"
+              value={price}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setPrice(e.target.value)
+              }
+            ></Input>
+          </div>
+        )}
+      </div>
+      {/* buttons */}
       <div className="mt-8 flex gap-3">
         {step > STEPS.TYPE && (
           <Button
@@ -58,7 +204,10 @@ export default function CreateProprtyModal() {
               ? setSteps((prev) => prev + 1)
               : createListing()
           }
-        ></Button>
+          loading={loading}
+        >
+          {step === STEPS.PRICING ? "Create listing" : "Next"}
+        </Button>
       </div>
     </Modal>
   );
